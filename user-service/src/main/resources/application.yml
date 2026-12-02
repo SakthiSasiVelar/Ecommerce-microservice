@@ -1,0 +1,42 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: user-service
+  config:
+    # Local runs: read secrets from the .env in the repo root. Optional, so Docker (which sets real
+    # environment variables) and tests work without the file. The path is relative to user-service/.
+    import: optional:file:../.env[.properties]
+  datasource:
+    # Password has no default on purpose: set DB_PASSWORD in ../.env or export it
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/users_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    # Every profile: one line when a request arrives and one with its status.
+    # Only this class, because all of org.springframework.web at debug also prints request and response bodies
+    org.springframework.web.servlet.DispatcherServlet: debug
+    # Dev only: print SQL and bind parameters
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
